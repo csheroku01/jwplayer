@@ -1,0 +1,159 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(222 47% 11%);
+  --foreground: hsl(210 40% 98%);
+  --card: hsl(217 33% 17%);
+  --card-foreground: hsl(210 40% 98%);
+  --popover: hsl(217 33% 17%);
+  --popover-foreground: hsl(210 40% 98%);
+  --primary: hsl(217 91% 60%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(215 20% 40%);
+  --secondary-foreground: hsl(210 40% 98%);
+  --muted: hsl(215 28% 17%);
+  --muted-foreground: hsl(215 20% 65%);
+  --accent: hsl(188 94% 43%);
+  --accent-foreground: hsl(0 0% 100%);
+  --destructive: hsl(350 89% 60%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --border: hsl(215 28% 25%);
+  --input: hsl(215 28% 25%);
+  --ring: hsl(217 91% 60%);
+  --chart-1: hsl(217 91% 60%);
+  --chart-2: hsl(188 94% 43%);
+  --chart-3: hsl(350 89% 60%);
+  --chart-4: hsl(158 64% 52%);
+  --chart-5: hsl(43 74% 66%);
+  --sidebar: hsl(217 33% 17%);
+  --sidebar-foreground: hsl(210 40% 98%);
+  --sidebar-primary: hsl(217 91% 60%);
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-accent: hsl(188 94% 43%);
+  --sidebar-accent-foreground: hsl(0 0% 100%);
+  --sidebar-border: hsl(215 28% 25%);
+  --sidebar-ring: hsl(217 91% 60%);
+  --font-sans: 'Inter', sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: hsl(222 47% 11%);
+  --foreground: hsl(210 40% 98%);
+  --card: hsl(217 33% 17%);
+  --card-foreground: hsl(210 40% 98%);
+  --popover: hsl(217 33% 17%);
+  --popover-foreground: hsl(210 40% 98%);
+  --primary: hsl(217 91% 60%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(215 20% 40%);
+  --secondary-foreground: hsl(210 40% 98%);
+  --muted: hsl(215 28% 17%);
+  --muted-foreground: hsl(215 20% 65%);
+  --accent: hsl(188 94% 43%);
+  --accent-foreground: hsl(0 0% 100%);
+  --destructive: hsl(350 89% 60%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --border: hsl(215 28% 25%);
+  --input: hsl(215 28% 25%);
+  --ring: hsl(217 91% 60%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    overflow-x: hidden;
+  }
+}
+
+@layer components {
+  .video-wrapper {
+    @apply relative w-full bg-card rounded-lg overflow-hidden;
+    padding-bottom: 56.25%; /* 16:9 aspect ratio */
+  }
+
+  .video-wrapper .jwplayer-container {
+    @apply absolute top-0 left-0 w-full h-full;
+  }
+
+  .btn-primary {
+    @apply px-6 py-3 bg-primary text-primary-foreground rounded-md font-medium transition-all duration-200;
+  }
+
+  .btn-primary:hover {
+    @apply -translate-y-0.5;
+    background-color: hsl(217 91% 60% / 0.9);
+    box-shadow: 0 4px 12px hsl(217 91% 60% / 0.4);
+  }
+
+  .btn-primary:active {
+    @apply translate-y-0;
+  }
+
+  .url-input {
+    @apply w-full px-4 py-3 bg-muted border border-input rounded-md text-foreground font-mono text-sm transition-all duration-200;
+  }
+
+  .url-input:focus {
+    @apply outline-none border-primary;
+    box-shadow: 0 0 0 3px hsl(217 91% 60% / 0.1);
+  }
+
+  .history-item {
+    @apply p-3 rounded border-l-2 border-transparent cursor-pointer transition-all;
+    background-color: hsl(215 28% 17% / 0.3);
+  }
+
+  .history-item:hover {
+    @apply border-l-primary;
+    background-color: hsl(215 28% 17% / 0.5);
+  }
+
+  .spinner {
+    @apply border-4 border-muted border-t-primary rounded-full w-10 h-10 animate-spin;
+  }
+}
+
+@layer utilities {
+  .animate-slide-in {
+    animation: slideIn 0.3s ease-out;
+  }
+
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(215 28% 17%);
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(215 20% 40%);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(215 20% 50%);
+}
