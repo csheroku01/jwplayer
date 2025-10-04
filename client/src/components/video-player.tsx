@@ -53,9 +53,16 @@ export function VideoPlayer({ videoUrl, onVideoLoad }: VideoPlayerProps) {
   return (
     <Card className="overflow-hidden shadow-xl">
       <div className="video-wrapper" data-testid="video-player">
-        <div ref={containerRef} className="jwplayer-container" />
+        <video
+          ref={containerRef}
+          className="absolute top-0 left-0 w-full h-full bg-black"
+          controls
+          preload="auto"
+          playsInline
+          crossOrigin="anonymous"
+        />
         {isLoading && (
-          <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center">
+          <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-10">
             <div className="text-center">
               <div className="spinner mx-auto mb-4" />
               <p className="text-foreground font-medium">Loading video...</p>

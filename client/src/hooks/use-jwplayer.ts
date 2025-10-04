@@ -1,11 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-declare global {
-  interface Window {
-    jwplayer: any;
-  }
-}
-
 export interface PlayerStats {
   status: string;
   quality: string;
@@ -14,8 +8,7 @@ export interface PlayerStats {
 }
 
 export function useJWPlayer(videoUrl?: string) {
-  const playerRef = useRef<any>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [stats, setStats] = useState<PlayerStats>({
     status: 'Ready',
@@ -24,167 +17,107 @@ export function useJWPlayer(videoUrl?: string) {
     speed: '1x'
   });
 
-  const JW_PLAYER_KEY = '64HPbvSQorQcd52B8XFuhMtEoitbvY/EXJmMBfKcXZQU2Rnn';
-
   useEffect(() => {
-    // Load JW Player script
-    if (!window.jwplayer) {
-      const script = document.createElement('script');
-      script.src = 'https://cdn.jwplayer.com/players/KB5zFt7A-ALJ3XQCI.js';
-      script.async = true;
-      script.onload = () => {
-        if (window.jwplayer) {
-          window.jwplayer.key = JW_PLAYER_KEY;
-        }
-      };
-      document.head.appendChild(script);
-    } else {
-      window.jwplayer.key = JW_PLAYER_KEY;
-    }
+    if (!videoRef.current) return;
 
-    return () => {
-      if (playerRef.current) {
-        try {
-          playerRef.current.remove();
-          playerRef.current = null;
-        } catch (e) {
-          console.warn('Error removing player:', e);
+    const video = videoRef.current;
+
+    const handleLoadStart = () => {
+      setIsLoading(true);
+      setStats(prev => ({ ...prev, status: 'Loading' }));
+    };
+
+    const handleLoadedData = () => {
+      setIsLoading(false);
+      setStats(prev => ({ ...prev, status: 'Ready', quality: video.videoHeight >= 720 ? 'HD' : 'SD' }));
+    };
+
+    const handlePlay = () => {
+      setStats(prev => ({ ...prev, status: 'Playing' }));
+    };
+
+    const handlePause = () => {
+      setStats(prev => ({ ...prev, status: 'Paused' }));
+    };
+
+    const handleWaiting = () => {
+      setStats(prev => ({ ...prev, status: 'Buffering' }));
+    };
+
+    const handleProgress = () => {
+      if (video.buffered.length > 0) {
+        const bufferedEnd = video.buffered.end(video.buffered.length - 1);
+        const duration = video.duration;
+        if (duration > 0) {
+          const bufferPercent = Math.round((bufferedEnd / duration) * 100);
+          setStats(prev => ({ ...prev, buffer: bufferPercent + '%' }));
         }
       }
+    };
+
+    const handleRateChange = () => {
+      setStats(prev => ({ ...prev, speed: video.playbackRate + 'x' }));
+    };
+
+    const handleError = () => {
+      setStats(prev => ({ ...prev, status: 'Error' }));
+      setIsLoading(false);
+    };
+
+    video.addEventListener('loadstart', handleLoadStart);
+    video.addEventListener('loadeddata', handleLoadedData);
+    video.addEventListener('play', handlePlay);
+    video.addEventListener('pause', handlePause);
+    video.addEventListener('waiting', handleWaiting);
+    video.addEventListener('progress', handleProgress);
+    video.addEventListener('ratechange', handleRateChange);
+    video.addEventListener('error', handleError);
+
+    return () => {
+      video.removeEventListener('loadstart', handleLoadStart);
+      video.removeEventListener('loadeddata', handleLoadedData);
+      video.removeEventListener('play', handlePlay);
+      video.removeEventListener('pause', handlePause);
+      video.removeEventListener('waiting', handleWaiting);
+      video.removeEventListener('progress', handleProgress);
+      video.removeEventListener('ratechange', handleRateChange);
+      video.removeEventListener('error', handleError);
     };
   }, []);
 
   useEffect(() => {
-    if (videoUrl && window.jwplayer) {
-      if (!playerRef.current) {
-        initializePlayer();
-      } else {
-        loadVideo(videoUrl);
-      }
+    if (videoUrl && videoRef.current) {
+      loadVideo(videoUrl);
     }
   }, [videoUrl]);
 
-  const initializePlayer = () => {
-    if (!containerRef.current || !window.jwplayer) return;
-
-    try {
-      if (playerRef.current) {
-        playerRef.current.remove();
-      }
-
-      const playerConfig = {
-        playlist: videoUrl ? [{
-          file: videoUrl,
-          preload: 'auto'
-        }] : [],
-        width: '100%',
-        height: '100%',
-        aspectratio: '16:9',
-        autostart: false,
-        controls: true,
-        displaytitle: false,
-        displaydescription: false,
-        preload: 'auto',
-        primary: 'html5',
-        hlshtml: true,
-        androidhls: true,
-        skin: {
-          name: 'bekle',
-          active: '#3B82F6',
-          inactive: '#64748B',
-          background: '#1E293B'
-        }
-      };
-
-      playerRef.current = window.jwplayer(containerRef.current).setup(playerConfig);
-      setupEventListeners();
-    } catch (error) {
-      console.error('Error initializing player:', error);
-    }
-  };
-
-  const setupEventListeners = () => {
-    if (!playerRef.current) return;
-
-    playerRef.current.on('ready', () => {
-      setStats(prev => ({ ...prev, status: 'Ready' }));
-    });
-
-    playerRef.current.on('play', () => {
-      setStats(prev => ({ ...prev, status: 'Playing' }));
-    });
-
-    playerRef.current.on('pause', () => {
-      setStats(prev => ({ ...prev, status: 'Paused' }));
-    });
-
-    playerRef.current.on('buffer', () => {
-      setStats(prev => ({ ...prev, status: 'Buffering' }));
-    });
-
-    playerRef.current.on('bufferChange', (e: any) => {
-      if (e.bufferPercent) {
-        setStats(prev => ({ ...prev, buffer: Math.round(e.bufferPercent) + '%' }));
-      }
-    });
-
-    playerRef.current.on('levels', (e: any) => {
-      if (e.levels && e.levels.length > 0) {
-        setStats(prev => ({ ...prev, quality: 'Auto (HD Available)' }));
-      }
-    });
-
-    playerRef.current.on('playbackRateChanged', (e: any) => {
-      setStats(prev => ({ ...prev, speed: e.playbackRate + 'x' }));
-    });
-
-    playerRef.current.on('error', (e: any) => {
-      setStats(prev => ({ ...prev, status: 'Error' }));
-      console.error('Player error:', e);
-    });
-  };
-
   const loadVideo = (url: string) => {
-    if (!playerRef.current) return;
-
+    if (!videoRef.current) return;
     setIsLoading(true);
-    
-    try {
-      playerRef.current.load([{
-        file: url,
-        preload: 'auto'
-      }]);
-      
-      setTimeout(() => {
-        setIsLoading(false);
-      }, 1000);
-    } catch (error) {
-      console.error('Error loading video:', error);
-      setIsLoading(false);
-    }
+    videoRef.current.src = url;
+    videoRef.current.load();
   };
 
   const play = () => {
-    if (playerRef.current) {
-      playerRef.current.play();
+    if (videoRef.current) {
+      videoRef.current.play();
     }
   };
 
   const pause = () => {
-    if (playerRef.current) {
-      playerRef.current.pause();
+    if (videoRef.current) {
+      videoRef.current.pause();
     }
   };
 
   const getState = () => {
-    if (playerRef.current) {
-      return playerRef.current.getState();
-    }
-    return 'idle';
+    if (!videoRef.current) return 'idle';
+    if (videoRef.current.paused) return 'paused';
+    return 'playing';
   };
 
   return {
-    containerRef,
+    containerRef: videoRef,
     stats,
     isLoading,
     loadVideo,

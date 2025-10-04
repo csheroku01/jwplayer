@@ -110,7 +110,7 @@ export default function Home() {
             <div className="flex items-center space-x-3">
               <Play className="w-8 h-8 text-primary" />
               <h1 className="text-xl font-bold text-foreground">
-                JW Player <span className="text-primary">Ultra</span>
+                Video Player <span className="text-primary">Ultra</span>
               </h1>
             </div>
             
@@ -172,7 +172,7 @@ export default function Home() {
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <div className="text-sm text-muted-foreground">
-              Powered by JW Player 8 • Optimized for Performance
+              HTML5 Video Player • Ultra-Fast & Optimized
             </div>
             <div className="flex items-center space-x-6 text-sm text-muted-foreground">
               <a href="#" className="hover:text-foreground transition-colors">Documentation</a>
