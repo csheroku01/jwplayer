@@ -30,16 +30,16 @@ export function useJWPlayer(videoUrl?: string) {
     // Load JW Player script
     if (!window.jwplayer) {
       const script = document.createElement('script');
-      script.src = 'https://cdn.jwplayer.com/libraries/KB5zFt7A.js';
+      script.src = 'https://cdn.jwplayer.com/players/KB5zFt7A-ALJ3XQCI.js';
       script.async = true;
       script.onload = () => {
-        window.jwplayer.key = JW_PLAYER_KEY;
-        initializePlayer();
+        if (window.jwplayer) {
+          window.jwplayer.key = JW_PLAYER_KEY;
+        }
       };
       document.head.appendChild(script);
     } else {
       window.jwplayer.key = JW_PLAYER_KEY;
-      initializePlayer();
     }
 
     return () => {
@@ -55,8 +55,12 @@ export function useJWPlayer(videoUrl?: string) {
   }, []);
 
   useEffect(() => {
-    if (playerRef.current && videoUrl) {
-      loadVideo(videoUrl);
+    if (videoUrl && window.jwplayer) {
+      if (!playerRef.current) {
+        initializePlayer();
+      } else {
+        loadVideo(videoUrl);
+      }
     }
   }, [videoUrl]);
 
